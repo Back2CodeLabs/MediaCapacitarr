@@ -1,0 +1,43 @@
+# Stack arr : gluetun (VPN) + qBittorrent + applications *arr + Jellyfin/Seerr.
+# Secrets et réglages locaux dans .env (voir .env.example). Documentation : ../../docs/
+name: arr
+
+services:
+  gluetun:
+    image: qmcgaw/gluetun:latest
+    container_name: gluetun
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    devices: [/dev/net/tun:/dev/net/tun]
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      VPN_SERVICE_PROVIDER: surfshark
+      VPN_TYPE: wireguard
+      WIREGUARD_PRIVATE_KEY: ${WG_PRIVATE_KEY}
+      WIREGUARD_ADDRESSES: ${WG_ADDRESSES}
+      # Pays par défaut. Au runtime, l'interface web peut le changer sans recréer le conteneur ;
+      # après une recréation, c'est cette valeur qui s'applique.
+      SERVER_COUNTRIES: ${VPN_COUNTRY:-France}
+      # Ports ouverts vers gluetun depuis les autres conteneurs / le LAN
+      FIREWALL_INPUT_PORTS: 8085
+    volumes:
+      - ./gluetun:/gluetun
+    ports:
+      - "${LAN_IP:-127.0.0.1}:8085:8085"        # interface web de qBittorrent (publiée par gluetun)
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    restart: unless-stopped
+    network_mode: service:gluetun            # tout le trafic passe par le VPN
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Europe/Paris}
+      WEBUI_PORT: 8085                        # doit être identique au port publié (sinon 401 Unauthorized)
+    volumes:
+      - ./qbittorrent:/config
+      - ${DATA_DIR:-/srv/data}/torrents:/data/torrents

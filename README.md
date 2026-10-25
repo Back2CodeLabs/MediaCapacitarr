@@ -65,6 +65,7 @@ Chaque ligne est ajoutée par le commit de l'étape correspondante.
 2. [Réseau](docs/02-reseau.md) : une interface, IP fixe, incident NFS au démarrage
 3. [NAS Synology](docs/03-nas-synology.md) : partage unique, règle NFS, espace disque
 4. [Montage NFS](docs/04-montage-nfs.md) : fstab, protection du point de montage, dépendance de Docker
+5. [gluetun et qBittorrent](docs/05-gluetun-qbittorrent.md) : VPN Surfshark, kill switch, réglages, test de fuite
 
 ## Licence
 
