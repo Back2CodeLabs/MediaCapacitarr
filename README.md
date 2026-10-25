@@ -57,24 +57,45 @@ Principes retenus :
 - Un abonnement VPN compatible gluetun avec WireGuard (ici Surfshark).
 - Une box dont on sait configurer les redirections de ports (pour le site public).
 
-## Avancement
+## Démarrage rapide (installation neuve)
 
-Chaque ligne est ajoutée par le commit de l'étape correspondante.
+Suivre les documents dans l'ordre ci-dessous. En résumé, une fois Docker, le réseau et le
+montage NFS prêts :
 
-1. [Docker](docs/01-docker.md) : moteur, démarrage automatique, PUID/PGID
-2. [Réseau](docs/02-reseau.md) : une interface, IP fixe, incident NFS au démarrage
-3. [NAS Synology](docs/03-nas-synology.md) : partage unique, règle NFS, espace disque
-4. [Montage NFS](docs/04-montage-nfs.md) : fstab, protection du point de montage, dépendance de Docker
-5. [gluetun et qBittorrent](docs/05-gluetun-qbittorrent.md) : VPN Surfshark, kill switch, réglages, test de fuite
-6. [Prowlarr, Sonarr, Radarr](docs/06-arr.md) : hardlinks, Prowlarr dans le réseau du VPN, URL d'indexeur
-7. [Lidarr, Bazarr, Jellyfin, Seerr](docs/07-media.md) : musique, sous-titres, lecture, demandes, test de bout en bout
-8. [Supervision de gluetun](docs/08-supervision-gluetun.md) : API de contrôle protégée, jeton ipinfo, interface web
-9. [Changer de pays](docs/09-changement-de-pays.md) : bascule à chaud, liste des 100 pays, drapeaux, script du pays par défaut
-10. [BunkerWeb](docs/10-bunkerweb.md) : remplacement de Caddy, WAF, Let's Encrypt et piège du port 80
-11. [Sécurité](docs/11-securite.md) : ce qui est exposé, tests IPv6, secrets, outils écartés
-12. [Exploitation](docs/12-exploitation.md) : vérifications, mises à jour, test de redémarrage, sauvegardes
-13. [Reste à faire](docs/13-reste-a-faire.md) : points ouverts
-14. [Dépannage](docs/depannage.md) : incidents rencontrés, causes et corrections
+```bash
+cd stacks/arr
+cp .env.example .env && chmod 600 .env          # renseigner la clé WireGuard, LAN_IP, etc.
+mkdir -p gluetun qbittorrent prowlarr sonarr radarr lidarr bazarr jellyfin/config jellyfin/cache seerr gluetun-auth
+sudo chown 1000:1000 seerr
+docker compose config -q && docker compose up -d
+../../scripts/check-stack.sh
+```
+
+## Structure du dépôt
+
+```
+docs/                      une page par étape, plus le dépannage
+stacks/arr/                compose, .env.example, gluetun-auth/config.toml.example
+stacks/bunkerweb/          compose et .env.example de BunkerWeb
+system/                    exemples de fstab, de netplan et de dépendance de Docker
+scripts/                   vpn-pays.sh (pays par défaut), check-stack.sh (vérifications)
+```
+
+L'interface de supervision et de changement de pays est dans un dépôt séparé :
+[Back2CodeLabs/Gluetarr](https://github.com/Back2CodeLabs/Gluetarr).
+
+## État de validation (honnêteté)
+
+- **Constaté sur le serveur** : toutes les commandes et réglages décrits dans les documents,
+  tels qu'exécutés pendant l'installation (y compris les incidents du dépannage).
+- **Écrit pour ce dépôt, pas exécuté tel quel** : les fichiers `compose.yaml` ont été
+  reconstruits à partir de la stack en production, avec deux différences, **non testées sur
+  le serveur** : les ports publiés sont liés à `${LAN_IP}` (la stack en production les
+  publiait sur toutes les interfaces), et les valeurs locales passent par des variables.
+  Leur syntaxe YAML et leurs références internes ont été validées, mais pas avec
+  `docker compose` lui-même. Faire `docker compose config -q` avant tout `up`.
+- Le compose de BunkerWeb est reconstitué d'après la documentation de la version 1.6.17.
+- `scripts/check-stack.sh` n'a pas été exécuté sur le serveur.
 
 ## Licence
 
