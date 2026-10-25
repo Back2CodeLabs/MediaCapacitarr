@@ -74,6 +74,7 @@ Chaque ligne est ajoutée par le commit de l'étape correspondante.
 11. [Sécurité](docs/11-securite.md) : ce qui est exposé, tests IPv6, secrets, outils écartés
 12. [Exploitation](docs/12-exploitation.md) : vérifications, mises à jour, test de redémarrage, sauvegardes
 13. [Reste à faire](docs/13-reste-a-faire.md) : points ouverts
+14. [Dépannage](docs/depannage.md) : incidents rencontrés, causes et corrections
 
 ## Licence
 
