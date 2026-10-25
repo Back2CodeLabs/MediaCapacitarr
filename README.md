@@ -62,6 +62,7 @@ Principes retenus :
 Chaque ligne est ajoutée par le commit de l'étape correspondante.
 
 1. [Docker](docs/01-docker.md) : moteur, démarrage automatique, PUID/PGID
+2. [Réseau](docs/02-reseau.md) : une interface, IP fixe, incident NFS au démarrage
 
 ## Licence
 
