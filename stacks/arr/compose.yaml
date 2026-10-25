@@ -157,6 +157,7 @@ services:
     environment:
       GLUETUN_CONTROL_URL: http://gluetun:8000
       GLUETUN_API_KEY: ${GLUETUN_API_KEY}
+      ALLOWED_COUNTRIES: all                   # ou une liste : France,Romania,Panama
     ports:
       - "${LAN_IP:-127.0.0.1}:3000:3000"                     # aucune authentification : LAN uniquement
     read_only: true

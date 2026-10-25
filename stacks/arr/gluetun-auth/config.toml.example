@@ -4,7 +4,7 @@
 # NE JAMAIS COMMITER le vrai config.toml.
 #
 # Depuis gluetun 3.39.1, l'API de contrôle (port 8000) refuse tout tant qu'aucun rôle n'est
-# défini. Ce rôle est en lecture seule : le strict nécessaire pour la supervision.
+# défini. Ce rôle est en lecture seule, sauf "PUT /v1/vpn/settings" (changement de pays à chaud).
 # Gluetun refuse de démarrer si une route n'existe pas dans sa version.
 [[roles]]
 name = "webui"
@@ -14,6 +14,7 @@ routes = [
   "GET /v1/portforward",
   "GET /v1/dns/status",
   "GET /v1/vpn/settings",
+  "PUT /v1/vpn/settings",   # seule permission d'écriture : change la sélection de serveur
 ]
 auth = "apikey"
 apikey = "CHANGE_ME"
