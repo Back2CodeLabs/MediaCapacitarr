@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Vérifications de santé de la stack (lecture seule, ne modifie rien).
+# Usage : scripts/check-stack.sh        (code de sortie 1 si au moins une vérification échoue)
+set -u
+
+STACK_DIR="${STACK_DIR:-$(cd "$(dirname "$0")/../stacks/arr" && pwd)}"
+env_val() { grep -E "^$1=" "$STACK_DIR/.env" 2>/dev/null | head -n1 | cut -d= -f2-; }
+LAN_IP="$(env_val LAN_IP)"; LAN_IP="${LAN_IP:-127.0.0.1}"
+DATA_DIR="$(env_val DATA_DIR)"; DATA_DIR="${DATA_DIR:-/srv/data}"
+
+fails=0
+ok() { printf '  [ OK ] %s\n' "$1"; }
+ko() { printf '  [FAIL] %s\n' "$1"; fails=$((fails + 1)); }
+
+echo "== Système"
+[ "$(systemctl is-active docker 2>/dev/null)" = "active" ] && ok "docker actif" || ko "docker n'est pas actif"
+if mountpoint -q "$DATA_DIR"; then
+  ok "$DATA_DIR est monté"
+  used="$(timeout 8 df --output=pcent "$DATA_DIR" 2>/dev/null | tail -n1 | tr -dc '0-9')"
+  if [ -n "$used" ] && [ "$used" -ge 90 ]; then ko "espace du volume utilisé à ${used} % (garder 15 à 20 % libres)"; else ok "espace du volume : ${used:-?} % utilisé"; fi
+else
+  ko "$DATA_DIR n'est pas monté"
+fi
+
+echo "== Conteneurs"
+for c in gluetun qbittorrent prowlarr sonarr radarr lidarr bazarr jellyfin seerr gluetun-webui; do
+  state="$(docker inspect -f '{{.State.Status}}' "$c" 2>/dev/null || echo absent)"
+  health="$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{end}}' "$c" 2>/dev/null || true)"
+  if [ "$state" = "running" ] && { [ -z "$health" ] || [ "$health" = "healthy" ]; }; then ok "$c ($state${health:+, $health})"; else ko "$c : $state ${health}"; fi
+done
+
+echo "== VPN : la même IP de sortie pour gluetun, qBittorrent et Prowlarr"
+ip_of() { docker exec "$1" sh -c 'wget -qO- --timeout=8 https://api.country.is 2>/dev/null || curl -s -m 8 https://api.country.is' 2>/dev/null | sed -n 's/.*"ip":"\([^"]*\)".*/\1/p'; }
+g="$(ip_of gluetun)"; q="$(ip_of qbittorrent)"; p="$(ip_of prowlarr)"
+if [ -n "$g" ] && [ "$g" = "$q" ] && [ "$g" = "$p" ]; then ok "IP de sortie identique : $g"; else ko "IP différentes ou absentes (gluetun=${g:-?} qbittorrent=${q:-?} prowlarr=${p:-?}) : docker compose up -d --force-recreate qbittorrent prowlarr"; fi
+
+echo "== Interfaces web (${LAN_IP})"
+for e in "qBittorrent:8085" "Prowlarr:9696" "Sonarr:8989" "Radarr:7878" "Lidarr:8686" "Bazarr:6767" "Jellyfin:8096" "Seerr:5055" "Interface-gluetun:3000"; do
+  code="$(curl -s -o /dev/null -m 8 -w '%{http_code}' "http://${LAN_IP}:${e##*:}/" 2>/dev/null || echo 000)"
+  case "$code" in 2*|3*|401) ok "${e%%:*} ($code)";; *) ko "${e%%:*} ($code)";; esac
+done
+
+echo
+if [ "$fails" -eq 0 ]; then echo "Tout est en ordre."; else echo "$fails vérification(s) en échec."; exit 1; fi
