@@ -19,11 +19,17 @@ services:
       # après une recréation, c'est cette valeur qui s'applique.
       SERVER_COUNTRIES: ${VPN_COUNTRY:-France}
       # Ports ouverts vers gluetun depuis les autres conteneurs / le LAN
-      FIREWALL_INPUT_PORTS: 8085,9696
+      FIREWALL_INPUT_PORTS: 8085,9696,8000
       # Sorties autorisées hors VPN : le LAN et le réseau Docker (pour joindre les apps *arr)
       FIREWALL_OUTBOUND_SUBNETS: ${LAN_SUBNET:-192.168.1.0/24},${DOCKER_SUBNET:-172.18.0.0/16}
+      # Source de l'IP publique : les IP de sortie du VPN sont partagées, donc limitées (429) par
+      # les services de recherche d'IP, et gluetun bannit une source 30 jours après un 429/403.
+      # Un jeton ipinfo gratuit (1re source de la liste) évite ces bannissements.
+      PUBLICIP_API: ipinfo,ifconfigco,ip2location,cloudflare
+      PUBLICIP_API_TOKEN: ${IPINFO_TOKEN}
     volumes:
       - ./gluetun:/gluetun
+      - ./gluetun-auth/config.toml:/gluetun/auth/config.toml:ro
     ports:
       - "${LAN_IP:-127.0.0.1}:8085:8085"        # interface web de qBittorrent (publiée par gluetun)
       - "${LAN_IP:-127.0.0.1}:9696:9696"        # interface web de Prowlarr (publiée par gluetun)
@@ -140,3 +146,23 @@ services:
       - ./seerr:/app/config                  # le dossier doit appartenir à 1000:1000
     ports:
       - "${LAN_IP:-127.0.0.1}:5055:5055"
+
+  gluetun-webui:
+    image: gluetun-webui-local:country        # construite localement depuis le dépôt Gluetarr
+    container_name: gluetun-webui
+    restart: unless-stopped
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+      GLUETUN_CONTROL_URL: http://gluetun:8000
+      GLUETUN_API_KEY: ${GLUETUN_API_KEY}
+    ports:
+      - "${LAN_IP:-127.0.0.1}:3000:3000"                     # aucune authentification : LAN uniquement
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

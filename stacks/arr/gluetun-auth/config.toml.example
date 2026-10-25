@@ -1,0 +1,19 @@
+# Copier en config.toml (chmod 600), monté en lecture seule dans gluetun :
+#   ./gluetun-auth/config.toml:/gluetun/auth/config.toml:ro
+# Clé : docker run --rm qmcgaw/gluetun genkey  -> à reporter dans .env (GLUETUN_API_KEY).
+# NE JAMAIS COMMITER le vrai config.toml.
+#
+# Depuis gluetun 3.39.1, l'API de contrôle (port 8000) refuse tout tant qu'aucun rôle n'est
+# défini. Ce rôle est en lecture seule : le strict nécessaire pour la supervision.
+# Gluetun refuse de démarrer si une route n'existe pas dans sa version.
+[[roles]]
+name = "webui"
+routes = [
+  "GET /v1/vpn/status",
+  "GET /v1/publicip/ip",
+  "GET /v1/portforward",
+  "GET /v1/dns/status",
+  "GET /v1/vpn/settings",
+]
+auth = "apikey"
+apikey = "CHANGE_ME"
