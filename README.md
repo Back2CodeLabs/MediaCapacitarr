@@ -70,6 +70,7 @@ Chaque ligne est ajoutée par le commit de l'étape correspondante.
 7. [Lidarr, Bazarr, Jellyfin, Seerr](docs/07-media.md) : musique, sous-titres, lecture, demandes, test de bout en bout
 8. [Supervision de gluetun](docs/08-supervision-gluetun.md) : API de contrôle protégée, jeton ipinfo, interface web
 9. [Changer de pays](docs/09-changement-de-pays.md) : bascule à chaud, liste des 100 pays, drapeaux, script du pays par défaut
+10. [BunkerWeb](docs/10-bunkerweb.md) : remplacement de Caddy, WAF, Let's Encrypt et piège du port 80
 
 ## Licence
 

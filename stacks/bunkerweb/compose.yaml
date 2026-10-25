@@ -1,0 +1,105 @@
+# BunkerWeb 1.6.x (WAF + reverse proxy), intégration Docker « autoconf ».
+# Reconstruit d'après la documentation officielle (docs.bunkerweb.io) : en cas d'erreur au
+# lancement, comparer avec la page « Integrations » de la version utilisée.
+# Secrets dans .env (voir .env.example). Documentation : ../../docs/10-bunkerweb.md
+name: bunkerweb
+
+x-bw-api-env: &bw-api-env
+  API_WHITELIST_IP: "127.0.0.0/8 10.20.30.0/24"
+
+x-bw-db-env: &bw-db-env
+  DATABASE_URI: "mariadb+pymysql://bunkerweb:${DB_PASSWORD}@bw-db:3306/db"
+
+services:
+  bunkerweb:
+    image: bunkerity/bunkerweb:1.6.17
+    container_name: bunkerweb
+    restart: unless-stopped
+    ports:
+      # Liés à l'IP du serveur et non à toutes les interfaces : un autre service peut déjà
+      # écouter sur 443 (par exemple Tailscale, sur sa propre adresse).
+      - "${LAN_IP:?LAN_IP est obligatoire}:80:8080/tcp"
+      - "${LAN_IP}:443:8443/tcp"
+      - "${LAN_IP}:443:8443/udp"      # QUIC / HTTP3
+    environment:
+      <<: *bw-api-env
+    labels:
+      - "bunkerweb.INSTANCE=yes"
+    networks: [bw-universe, bw-services]
+
+  bw-scheduler:
+    image: bunkerity/bunkerweb-scheduler:1.6.17
+    container_name: bw-scheduler
+    restart: unless-stopped
+    depends_on: [bunkerweb]
+    environment:
+      <<: [*bw-api-env, *bw-db-env]
+      BUNKERWEB_INSTANCES: ""         # détectées automatiquement par l'autoconf
+      MULTISITE: "yes"
+      UI_HOST: "http://bw-ui:7000"
+      TZ: ${TZ:-Europe/Paris}
+    volumes:
+      - bw-storage:/data
+    networks: [bw-universe, bw-db]
+
+  bw-autoconf:
+    image: bunkerity/bunkerweb-autoconf:1.6.17
+    container_name: bw-autoconf
+    restart: unless-stopped
+    depends_on: [bunkerweb, bw-docker]
+    environment:
+      <<: *bw-db-env
+      DOCKER_HOST: "tcp://bw-docker:2375"
+    networks: [bw-universe, bw-docker, bw-db]
+
+  # Proxy de socket Docker : n'expose que la lecture des conteneurs (aucune écriture)
+  bw-docker:
+    image: tecnativa/docker-socket-proxy:nightly
+    container_name: bw-docker
+    restart: unless-stopped
+    environment:
+      CONTAINERS: "1"
+      LOG_LEVEL: "warning"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [bw-docker]
+
+  bw-ui:
+    image: bunkerity/bunkerweb-ui:1.6.17
+    container_name: bw-ui
+    restart: unless-stopped
+    environment:
+      <<: *bw-db-env
+      TZ: ${TZ:-Europe/Paris}
+    networks: [bw-universe, bw-db]
+
+  bw-db:
+    image: mariadb:11
+    container_name: bw-db
+    restart: unless-stopped
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: "db"
+      MYSQL_USER: "bunkerweb"
+      MYSQL_PASSWORD: "${DB_PASSWORD}"
+    volumes:
+      - bw-data:/var/lib/mysql
+    networks: [bw-db]
+
+volumes:
+  bw-storage:
+  bw-data:
+
+networks:
+  bw-universe:
+    name: bw-universe
+    ipam:
+      driver: default
+      config:
+        - subnet: 10.20.30.0/24       # vérifier qu'il ne chevauche aucun réseau Docker existant
+  bw-services:
+    name: bw-services
+  bw-docker:
+    name: bw-docker
+  bw-db:
+    name: bw-db
