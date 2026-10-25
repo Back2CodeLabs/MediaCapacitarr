@@ -61,6 +61,8 @@ Principes retenus :
 
 Chaque ligne est ajoutée par le commit de l'étape correspondante.
 
+1. [Docker](docs/01-docker.md) : moteur, démarrage automatique, PUID/PGID
+
 ## Licence
 
 MediaCapacitarr est publié sous licence **GNU Affero General Public License v3.0**
