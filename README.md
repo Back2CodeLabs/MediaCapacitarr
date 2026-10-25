@@ -67,6 +67,7 @@ Chaque ligne est ajoutée par le commit de l'étape correspondante.
 4. [Montage NFS](docs/04-montage-nfs.md) : fstab, protection du point de montage, dépendance de Docker
 5. [gluetun et qBittorrent](docs/05-gluetun-qbittorrent.md) : VPN Surfshark, kill switch, réglages, test de fuite
 6. [Prowlarr, Sonarr, Radarr](docs/06-arr.md) : hardlinks, Prowlarr dans le réseau du VPN, URL d'indexeur
+7. [Lidarr, Bazarr, Jellyfin, Seerr](docs/07-media.md) : musique, sous-titres, lecture, demandes, test de bout en bout
 
 ## Licence
 
