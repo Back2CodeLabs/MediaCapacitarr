@@ -1,0 +1,10 @@
+# Secrets and machine-local state: never commit these
+.env
+stacks/*/.env
+stacks/arr/gluetun-auth/config.toml
+stacks/arr/gluetun/
+stacks/arr/*/config/
+*.bak
+*.bak[0-9]*
+*.bundle
+logs/
