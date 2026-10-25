@@ -66,6 +66,7 @@ Chaque ligne est ajoutée par le commit de l'étape correspondante.
 3. [NAS Synology](docs/03-nas-synology.md) : partage unique, règle NFS, espace disque
 4. [Montage NFS](docs/04-montage-nfs.md) : fstab, protection du point de montage, dépendance de Docker
 5. [gluetun et qBittorrent](docs/05-gluetun-qbittorrent.md) : VPN Surfshark, kill switch, réglages, test de fuite
+6. [Prowlarr, Sonarr, Radarr](docs/06-arr.md) : hardlinks, Prowlarr dans le réseau du VPN, URL d'indexeur
 
 ## Licence
 

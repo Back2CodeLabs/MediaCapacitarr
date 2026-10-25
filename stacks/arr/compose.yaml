@@ -19,11 +19,14 @@ services:
       # après une recréation, c'est cette valeur qui s'applique.
       SERVER_COUNTRIES: ${VPN_COUNTRY:-France}
       # Ports ouverts vers gluetun depuis les autres conteneurs / le LAN
-      FIREWALL_INPUT_PORTS: 8085
+      FIREWALL_INPUT_PORTS: 8085,9696
+      # Sorties autorisées hors VPN : le LAN et le réseau Docker (pour joindre les apps *arr)
+      FIREWALL_OUTBOUND_SUBNETS: ${LAN_SUBNET:-192.168.1.0/24},${DOCKER_SUBNET:-172.18.0.0/16}
     volumes:
       - ./gluetun:/gluetun
     ports:
       - "${LAN_IP:-127.0.0.1}:8085:8085"        # interface web de qBittorrent (publiée par gluetun)
+      - "${LAN_IP:-127.0.0.1}:9696:9696"        # interface web de Prowlarr (publiée par gluetun)
 
   qbittorrent:
     image: lscr.io/linuxserver/qbittorrent:latest
@@ -41,3 +44,46 @@ services:
     volumes:
       - ./qbittorrent:/config
       - ${DATA_DIR:-/srv/data}/torrents:/data/torrents
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    restart: unless-stopped
+    network_mode: service:gluetun            # certains trackers bloquent l'accès direct depuis le FAI
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Europe/Paris}
+    volumes:
+      - ./prowlarr:/config
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    restart: unless-stopped
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Europe/Paris}
+    volumes:
+      - ./sonarr:/config
+      - ${DATA_DIR:-/srv/data}:/data
+    ports:
+      - "${LAN_IP:-127.0.0.1}:8989:8989"
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    restart: unless-stopped
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Europe/Paris}
+    volumes:
+      - ./radarr:/config
+      - ${DATA_DIR:-/srv/data}:/data
+    ports:
+      - "${LAN_IP:-127.0.0.1}:7878:7878"
