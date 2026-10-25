@@ -94,7 +94,7 @@ seule fois (Let's Encrypt limite à environ cinq validations échouées par heur
 domaine), **Jobs → certbot-new (plugin Let's Encrypt) → Run**.
 
 ```bash
-docker compose logs -f --tail=10 bw-scheduler | grep -iE "ghost|app.example|certificate|LETS-ENCRYPT.NEW"
+docker compose logs -f --tail=10 bw-scheduler | grep -iE "app.example|certificate|LETS-ENCRYPT.NEW"
 curl -sI https://app.example.com | head -n 3                 # HTTP/2 200
 ```
 
