@@ -22,8 +22,11 @@ else
 fi
 
 echo "Pays par défaut : $country. Recréation de gluetun et de ses dépendants (coupure d'environ une minute)…"
-docker compose up -d
-sleep 30
+# --wait : rend la main quand les services sont sains (gluetun : tunnel établi),
+# au lieu d'une attente fixe trop courte ou trop longue.
+if ! docker compose up -d --wait --wait-timeout 180; then
+  echo "ATTENTION : services pas tous sains après 3 minutes (docker compose logs gluetun)" >&2
+fi
 docker compose ps gluetun qbittorrent prowlarr
 
 echo "IP de sortie (doit être identique pour les trois) :"

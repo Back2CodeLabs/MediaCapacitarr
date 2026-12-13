@@ -18,7 +18,7 @@ Premier réflexe : `scripts/check-stack.sh`, puis `docker compose ps` et `docker
 |---|---|---|
 | `address already in use` à la publication du port 8080 | port déjà pris | publier un autre port, identique des deux côtés |
 | qBittorrent : `Unauthorized` (texte brut) | port de l'URL différent de `WEBUI_PORT` | `8085:8085` et `WEBUI_PORT: 8085` |
-| qBittorrent ou Prowlarr sans réseau après une recréation ou un démarrage | ils ont démarré avant gluetun, ou gluetun a été recréé seul | `docker compose up -d --force-recreate qbittorrent prowlarr` |
+| qBittorrent ou Prowlarr sans réseau après une recréation ou un démarrage | ils ont démarré avant gluetun, ou gluetun a été recréé seul | `docker compose up -d --force-recreate qbittorrent prowlarr` ; `restart: true` du compose l'évite quand Compose redémarre gluetun ([doc 12](12-exploitation.md)) |
 | Aucune IP publique dans l'interface gluetun | toutes les sources de recherche d'IP bannies (429/403) | jeton ipinfo ([doc 8](08-supervision-gluetun.md)) ; `docker restart gluetun` vide la liste noire |
 | 429 en testant l'IP à la main | IP de sortie partagée, limitée | utiliser `api.country.is`, éviter les tests répétés |
 | Pays géolocalisé différent du pays choisi | bases en désaccord (registre vs routage) | se fier à « Selected country » |

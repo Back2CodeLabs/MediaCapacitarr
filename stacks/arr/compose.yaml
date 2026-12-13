@@ -42,6 +42,7 @@ services:
     depends_on:
       gluetun:
         condition: service_healthy
+        restart: true                      # redémarré quand Compose redémarre ou recrée gluetun
     environment:
       PUID: ${PUID:-1000}
       PGID: ${PGID:-1000}
@@ -59,6 +60,7 @@ services:
     depends_on:
       gluetun:
         condition: service_healthy
+        restart: true                      # redémarré quand Compose redémarre ou recrée gluetun
     environment:
       PUID: ${PUID:-1000}
       PGID: ${PGID:-1000}
@@ -125,6 +127,7 @@ services:
   jellyfin:
     image: jellyfin/jellyfin:latest
     container_name: jellyfin
+    user: "${PUID:-1000}:${PGID:-1000}"         # pas root (dossiers jellyfin/ à chown une fois)
     restart: unless-stopped
     environment:
       TZ: ${TZ:-Europe/Paris}
@@ -158,6 +161,7 @@ services:
       GLUETUN_CONTROL_URL: http://gluetun:8000
       GLUETUN_API_KEY: ${GLUETUN_API_KEY}
       ALLOWED_COUNTRIES: all                   # ou une liste : France,Romania,Panama
+      VPN_CONTROLS: "false"                   # Start/Stop non autorisés par le rôle (doc 8)
     ports:
       - "${LAN_IP:-127.0.0.1}:3000:3000"                     # aucune authentification : LAN uniquement
     read_only: true
@@ -167,3 +171,11 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+
+networks:
+  default:
+    ipam:
+      config:
+        # Fixé pour que FIREWALL_OUTBOUND_SUBNETS de gluetun corresponde toujours au réseau réel.
+        # Changer cette valeur impose `docker compose down` puis `up -d` (doc 6).
+        - subnet: ${DOCKER_SUBNET:-172.18.0.0/16}

@@ -14,12 +14,17 @@ ko() { printf '  [FAIL] %s\n' "$1"; fails=$((fails + 1)); }
 
 echo "== Système"
 [ "$(systemctl is-active docker 2>/dev/null)" = "active" ] && ok "docker actif" || ko "docker n'est pas actif"
-if mountpoint -q "$DATA_DIR"; then
-  ok "$DATA_DIR est monté"
+# Avec x-systemd.automount, `mountpoint` voit le point autofs même si le NAS est absent :
+# accéder au dossier déclenche le montage, puis findmnt exige un vrai montage NFS.
+timeout 35 ls "$DATA_DIR" >/dev/null 2>&1
+if findmnt -n -t nfs,nfs4 -M "$DATA_DIR" >/dev/null 2>&1; then
+  ok "$DATA_DIR est monté (NFS)"
   used="$(timeout 8 df --output=pcent "$DATA_DIR" 2>/dev/null | tail -n1 | tr -dc '0-9')"
-  if [ -n "$used" ] && [ "$used" -ge 90 ]; then ko "espace du volume utilisé à ${used} % (garder 15 à 20 % libres)"; else ok "espace du volume : ${used:-?} % utilisé"; fi
+  if [ -z "$used" ]; then ko "espace du volume illisible (df sans réponse)"
+  elif [ "$used" -ge 90 ]; then ko "espace du volume utilisé à ${used} % (garder 15 à 20 % libres)"
+  else ok "espace du volume : ${used} % utilisé"; fi
 else
-  ko "$DATA_DIR n'est pas monté"
+  ko "$DATA_DIR n'est pas monté en NFS (NAS éteint, refus d'accès ou réseau)"
 fi
 
 echo "== Conteneurs"
@@ -36,9 +41,20 @@ if [ -n "$g" ] && [ "$g" = "$q" ] && [ "$g" = "$p" ]; then ok "IP de sortie iden
 
 echo "== Interfaces web (${LAN_IP})"
 for e in "qBittorrent:8085" "Prowlarr:9696" "Sonarr:8989" "Radarr:7878" "Lidarr:8686" "Bazarr:6767" "Jellyfin:8096" "Seerr:5055" "Interface-gluetun:3000"; do
-  code="$(curl -s -o /dev/null -m 8 -w '%{http_code}' "http://${LAN_IP}:${e##*:}/" 2>/dev/null || echo 000)"
-  case "$code" in 2*|3*|401) ok "${e%%:*} ($code)";; *) ko "${e%%:*} ($code)";; esac
+  code="$(curl -s -o /dev/null -m 8 -w '%{http_code}' "http://${LAN_IP}:${e##*:}/" 2>/dev/null || true)"
+  case "$code" in 2*|3*|401) ok "${e%%:*} ($code)";; *) ko "${e%%:*} (${code:-000})";; esac
 done
+
+echo "== Interface gluetun : aucun secret transmis au navigateur"
+# Gluetun renvoie sa clé WireGuard dans /v1/vpn/settings ; Gluetarr doit la filtrer (doc 8).
+body="$(curl -s -m 15 "http://${LAN_IP}:3000/api/1/health" 2>/dev/null || true)"
+if [ -z "$body" ]; then
+  ko "interface gluetun sans réponse"
+elif printf '%s' "$body" | grep -qE '"(private_key|pre_shared_key|password)"'; then
+  ko "l'interface transmet des secrets de gluetun : mettre à jour Gluetarr, puis changer la clé WireGuard"
+else
+  ok "aucune clé ni mot de passe dans /api/1/health"
+fi
 
 echo
 if [ "$fails" -eq 0 ]; then echo "Tout est en ordre."; else echo "$fails vérification(s) en échec."; exit 1; fi

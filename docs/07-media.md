@@ -28,6 +28,9 @@ souhaitées, fournisseurs de sous-titres.
 ## Jellyfin
 
 - Le conteneur monte `${DATA_DIR}` en **lecture seule** : il ne peut rien modifier.
+- Il tourne sous `${PUID}:${PGID}` (`user:` du compose) et non en root : ses dossiers
+  doivent lui appartenir. Sur une installation où il tournait en root, une fois, avant de
+  le recréer : `sudo chown -R 1000:1000 jellyfin` (depuis `stacks/arr`).
 - Bibliothèques : `/data/media/movies`, `/data/media/tv`, `/data/media/music` ; type
   **Films** pour les films.
 - **Radarr/Sonarr/Lidarr → Settings → Connect → Emby/Jellyfin** : hôte `jellyfin`, port

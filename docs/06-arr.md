@@ -62,7 +62,9 @@ Prowlarr n'a plus de nom réseau propre et ne résout plus les noms de conteneur
 
 1. Le compose retire ses `ports` : c'est **gluetun** qui publie `9696` (et `9696` figure
    dans `FIREWALL_INPUT_PORTS`).
-2. `FIREWALL_OUTBOUND_SUBNETS` autorise le LAN et le réseau Docker, pour que Prowlarr
+2. `FIREWALL_OUTBOUND_SUBNETS` autorise le LAN et le réseau Docker (`DOCKER_SUBNET`, que le
+   compose fixe aussi comme sous-réseau du réseau `arr_default` : les deux ne peuvent plus
+   diverger sans que rien ne le signale), pour que Prowlarr
    joigne les autres applications.
 3. **Settings → Apps** de Prowlarr, pour chaque application :
    - *Prowlarr Server* : `http://gluetun:9696` ;

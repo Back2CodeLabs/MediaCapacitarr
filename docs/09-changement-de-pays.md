@@ -44,7 +44,7 @@ l'amont conservée, voir son `NOTICE.md`). Sécurité du dispositif :
   puis recréer gluetun (le fichier n'est lu qu'au démarrage) :
 
 ```bash
-docker compose up -d --force-recreate gluetun qbittorrent prowlarr gluetun-webui
+docker compose up -d --force-recreate --wait gluetun qbittorrent prowlarr gluetun-webui
 ```
 
 ## La liste des pays
