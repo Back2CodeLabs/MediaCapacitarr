@@ -24,9 +24,36 @@
 ## Réduire l'exposition sur le LAN
 
 Le compose publie les interfaces web sur `${LAN_IP}` (127.0.0.1 par défaut si la variable
-est absente), pas sur toutes les interfaces. Conséquence : un accès par une autre adresse
-du serveur (par exemple l'adresse Tailscale) ne fonctionne plus ; il faudrait publier le
-port aussi sur cette adresse. À tester avant de basculer une stack existante.
+est absente), pas sur toutes les interfaces : ni IPv6, ni les réseaux Docker, ni Tailscale.
+
+### Accès par Tailscale (optionnel)
+
+Pour garder l'accès depuis ses appareils Tailscale, [`compose.tailscale.yaml`](../stacks/arr/compose.tailscale.yaml)
+publie les mêmes interfaces **aussi** sur l'adresse Tailscale du serveur (sauf l'interface
+gluetun, sans authentification, qui reste sur le LAN). Dans le `.env` :
+
+```bash
+TAILSCALE_IP=100.x.y.z                            # tailscale ip -4
+COMPOSE_FILE=compose.yaml:compose.tailscale.yaml  # docker compose lit les deux fichiers
+```
+
+**Prérequis, avant tout redémarrage du serveur** : au démarrage, Docker peut lancer les
+conteneurs avant que `tailscale0` ait son adresse ; la publication échoue alors
+(`cannot assign requested address`) et le conteneur ne démarre pas, gluetun compris (donc
+qBittorrent et Prowlarr). Autoriser la réservation d'une adresse pas encore présente :
+
+```bash
+sudo cp system/sysctl-tailscale-bind.example.conf /etc/sysctl.d/90-nonlocal-bind.conf
+sudo sysctl --system && sysctl net.ipv4.ip_nonlocal_bind     # = 1
+```
+
+Vérification : `ss -tln | grep 100.` liste les ports publiés sur l'adresse Tailscale, et un
+appareil du tailnet ouvre `http://<IP_TAILSCALE>:8096`.
+
+Constaté le 13 décembre 2026 : avec les deux fichiers, les huit interfaces sont publiées sur
+`LAN_IP` et sur l'adresse Tailscale, l'interface gluetun (3000) sur `LAN_IP` seulement. Le
+réglage `ip_nonlocal_bind` n'était **pas encore installé** à cette date : le démarrage
+après un redémarrage du serveur n'a donc pas été testé avec cette configuration.
 
 ## Authentification des applications
 

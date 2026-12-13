@@ -88,23 +88,20 @@ L'interface de supervision et de changement de pays est dans un dépôt séparé
 
 - **Constaté sur le serveur** : toutes les commandes et réglages décrits dans les documents,
   tels qu'exécutés pendant l'installation (y compris les incidents du dépannage).
-- **Écrit pour ce dépôt, pas exécuté tel quel** : les fichiers `compose.yaml` ont été
-  reconstruits à partir de la stack en production, avec deux différences, **non testées sur
-  le serveur** : les ports publiés sont liés à `${LAN_IP}` (la stack en production les
-  publiait sur toutes les interfaces), et les valeurs locales passent par des variables.
-  Les deux compose passent `docker compose config -q` avec les `.env.example` (vérifié hors
-  du serveur, ce qui valide la syntaxe et les variables, pas le fonctionnement). Faire
-  `docker compose config -q` avec le vrai `.env` avant tout `up`.
-- **Comparé à la stack en service (13 décembre 2026), sans `up`** : le compose arr du dépôt,
-  résolu avec le `.env` du serveur, ne diffère de la stack en service que par les
-  changements voulus (ports liés à `LAN_IP`, images figées, sous-réseau Docker fixé, Jellyfin
-  hors root, `restart: true`, `VPN_CONTROLS`). Ces changements eux-mêmes n'ont **pas encore été
-  appliqués** sur le serveur (procédure : [doc 12](docs/12-exploitation.md)), ni `--wait`
-  dans `vpn-pays.sh`.
-- **Exécuté sur le serveur le 13 décembre 2026** : `scripts/check-stack.sh` (toutes les
-  vérifications passent), et l'interface gluetun corrigée (plus aucun secret transmis).
+- **En service sur le serveur depuis le 13 décembre 2026** : le compose arr du dépôt
+  (`compose.yaml` et `compose.tailscale.yaml`), avec ses images figées, ses ports liés à
+  `LAN_IP` et à l'adresse Tailscale, le sous-réseau Docker fixé, Jellyfin hors root, la
+  rotation des journaux et `restart: true` (redémarrage de gluetun testé). Migration
+  suivant la [doc 12](docs/12-exploitation.md) ; `scripts/check-stack.sh` passe avant et après,
+  et l'interface gluetun corrigée ne transmet plus aucun secret.
+- **Pas encore exécuté** : `--wait` dans `vpn-pays.sh`, et le réglage `ip_nonlocal_bind`
+  (`system/sysctl-tailscale-bind.example.conf`) ; un redémarrage du serveur n'a donc pas été
+  testé avec les ports publiés sur l'adresse Tailscale.
 - Le compose de BunkerWeb est reconstitué d'après la documentation de la version 1.6.17 ;
-  ses images sont figées sur les condensats en service.
+  ses images sont figées sur les condensats en service, mais il n'a **pas été appliqué** à
+  la stack BunkerWeb en service. Les deux compose passent `docker compose config -q` avec les
+  `.env.example` (syntaxe et variables, pas le fonctionnement) : le refaire avec le vrai
+  `.env` avant tout `up`.
 
 ## Licence
 

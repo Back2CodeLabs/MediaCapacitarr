@@ -1,0 +1,33 @@
+# Optionnel : publie aussi les interfaces sur l'adresse Tailscale du serveur, pour y accéder
+# depuis ses appareils hors de la maison. Compose ajoute ces ports à ceux de compose.yaml.
+# Activation, dans .env :
+#   TAILSCALE_IP=100.x.y.z                         (tailscale ip -4)
+#   COMPOSE_FILE=compose.yaml:compose.tailscale.yaml
+# PRÉREQUIS : net.ipv4.ip_nonlocal_bind=1 (voir docs/11-securite.md). Sans lui, après un
+# redémarrage, Docker peut démarrer avant que Tailscale ait son adresse : la publication
+# échoue et les conteneurs concernés (gluetun compris, donc toute la chaîne VPN) ne démarrent pas.
+# L'interface gluetun (sans authentification) reste volontairement sur le LAN uniquement.
+
+services:
+  gluetun:
+    ports:
+      - "${TAILSCALE_IP:?TAILSCALE_IP manque dans .env}:8085:8085"   # qBittorrent
+      - "${TAILSCALE_IP}:9696:9696"                                   # Prowlarr
+  sonarr:
+    ports:
+      - "${TAILSCALE_IP}:8989:8989"
+  radarr:
+    ports:
+      - "${TAILSCALE_IP}:7878:7878"
+  lidarr:
+    ports:
+      - "${TAILSCALE_IP}:8686:8686"
+  bazarr:
+    ports:
+      - "${TAILSCALE_IP}:6767:6767"
+  jellyfin:
+    ports:
+      - "${TAILSCALE_IP}:8096:8096"
+  seerr:
+    ports:
+      - "${TAILSCALE_IP}:5055:5055"

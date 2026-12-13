@@ -15,7 +15,8 @@ serveur Ubuntu** (accès SSH : voir « Serveur » ci-dessous).
 | `stacks/arr/compose.yaml` | gluetun (VPN Surfshark/WireGuard), qBittorrent, Prowlarr, Sonarr, Radarr, Lidarr, Bazarr, Jellyfin, Seerr, gluetun-webui |
 | `stacks/arr/gluetun-auth/config.toml.example` | rôle de l'API de contrôle de gluetun (port 8000) |
 | `stacks/bunkerweb/compose.yaml` | BunkerWeb 1.6.17 (WAF + reverse proxy, mode autoconf) devant le site public |
-| `system/` | exemples fstab (NFS), netplan (IP fixe), override systemd de Docker |
+| `stacks/arr/compose.tailscale.yaml` | surcouche optionnelle : publie aussi les interfaces sur `TAILSCALE_IP` (via `COMPOSE_FILE`) |
+| `system/` | exemples fstab (NFS), netplan (IP fixe), override systemd de Docker, sysctl `ip_nonlocal_bind` (Tailscale) |
 | `scripts/check-stack.sh` | vérifications en lecture seule (code 1 si échec) |
 | `scripts/vpn-pays.sh` | change `VPN_COUNTRY` dans `.env` puis recrée gluetun et ses dépendants |
 
@@ -62,7 +63,13 @@ déjà rencontrées (voir `docs/depannage.md`).
   `LAN_IP` est obligatoire (`:?`).
 - `gluetun-auth/config.toml` : gluetun **refuse de démarrer** si une route n'existe pas dans sa
   version. Seule route d'écriture autorisée : `PUT /v1/vpn/settings`.
-- Images en `latest` côté arr (figer les versions est au backlog), BunkerWeb figé en `1.6.17`.
+- Images **figées par condensat** (`nom:version@sha256:…`) dans les deux stacks : pour en mettre
+  une à jour, changer la version et le condensat ensemble (procédure : doc 12). Jellyfin n'a
+  pas d'étiquette de version utile : `latest@sha256:…` avec la version en commentaire.
+- Chaque service de la stack arr porte `logging: *logging` (ancre `x-logging`) : à reprendre
+  pour tout nouveau service.
+- Un port ajouté dans `compose.yaml` qui doit être joignable par Tailscale doit aussi être
+  ajouté dans `compose.tailscale.yaml` (jamais l'interface gluetun, sans authentification).
 
 ## Vérifier une modification
 

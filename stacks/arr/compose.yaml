@@ -2,10 +2,18 @@
 # Secrets et réglages locaux dans .env (voir .env.example). Documentation : ../../docs/
 name: arr
 
+# Rotation des journaux des conteneurs (sinon ils grossissent sans limite sur le disque système)
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "3"
+
 services:
   gluetun:
     image: qmcgaw/gluetun:latest@sha256:c2ee4191762fca6b6a3c3359a731198a95d9c9af4db32d466e223bf3a84e779b   # commit 156ccc2 du 2026-10-19
     container_name: gluetun
+    logging: *logging
     restart: unless-stopped
     cap_add: [NET_ADMIN]
     devices: [/dev/net/tun:/dev/net/tun]
@@ -35,8 +43,9 @@ services:
       - "${LAN_IP:-127.0.0.1}:9696:9696"        # interface web de Prowlarr (publiée par gluetun)
 
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:5.3.0_v2.1.2-ls484@sha256:e887804fa9de4c60f5f0fb1f3a7e4febe40a8f69fe736f70c4e8589b1f868dab
+    image: lscr.io/linuxserver/qbittorrent:5.3.1_v2.1.3-ls493@sha256:f9ce3b344bcbb2b5921392879a2a8347fe03b52ee4c66fbe35ef5bc526545a5c
     container_name: qbittorrent
+    logging: *logging
     restart: unless-stopped
     network_mode: service:gluetun            # tout le trafic passe par le VPN
     depends_on:
@@ -53,8 +62,9 @@ services:
       - ${DATA_DIR:-/srv/data}/torrents:/data/torrents
 
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:2.6.5.5623-ls165@sha256:b3b00047ed20f6ce2b16780145cb6a0acb51c9e28ea6aa6f5dcd33c7034f1797
+    image: lscr.io/linuxserver/prowlarr:3.1.0.5799-ls172@sha256:425932f2e287921add8ce5378730de5120e4375f697006d948f1cd6abc209f67
     container_name: prowlarr
+    logging: *logging
     restart: unless-stopped
     network_mode: service:gluetun            # certains trackers bloquent l'accès direct depuis le FAI
     depends_on:
@@ -69,8 +79,9 @@ services:
       - ./prowlarr:/config
 
   sonarr:
-    image: lscr.io/linuxserver/sonarr:4.0.20.3014-ls1@sha256:889dcc58c6aea859033985894b519b2e6b1e55d92527ed123f9f52e42ae7c97b
+    image: lscr.io/linuxserver/sonarr:4.0.20.3014-ls9@sha256:b1741c12b620ed9345bafd5b0266c28ac8c44b46a3ee8548ab0f15c501d54156
     container_name: sonarr
+    logging: *logging
     restart: unless-stopped
     environment:
       PUID: ${PUID:-1000}
@@ -83,8 +94,9 @@ services:
       - "${LAN_IP:-127.0.0.1}:8989:8989"
 
   radarr:
-    image: lscr.io/linuxserver/radarr:6.4.4.10685-ls323@sha256:fc0ae3c50f8128b97e84381903ec8d6845c3a569641cb7117c124376cccb57c1
+    image: lscr.io/linuxserver/radarr:7.0.3.10918-ls330@sha256:aadd795db4c32fd8a94afce373491d37e8030a1c876b845b5eb37f18e79b9bda
     container_name: radarr
+    logging: *logging
     restart: unless-stopped
     environment:
       PUID: ${PUID:-1000}
@@ -97,8 +109,9 @@ services:
       - "${LAN_IP:-127.0.0.1}:7878:7878"
 
   lidarr:
-    image: lscr.io/linuxserver/lidarr:3.1.0.4875-ls45@sha256:d8549ff9ea29b4015c32257360652c1000c31ea471a2b3f0835ae77292faf35b
+    image: lscr.io/linuxserver/lidarr:3.1.6.5079-ls52@sha256:d5d36bde027db0f0a220998405133b91f2e0bb72126a581677457c05a251d6e4
     container_name: lidarr
+    logging: *logging
     restart: unless-stopped
     environment:
       PUID: ${PUID:-1000}
@@ -111,8 +124,9 @@ services:
       - "${LAN_IP:-127.0.0.1}:8686:8686"
 
   bazarr:
-    image: lscr.io/linuxserver/bazarr:v1.6.2-ls369@sha256:946dc8c5bb5331418eac60050cf40a63cb8f66ac039841dda493870e3559799c
+    image: lscr.io/linuxserver/bazarr:v1.6.3-ls377@sha256:eadd15749fabef3d6a8e4c65488bf71ee4df82e16c8bc7a030abedb0078d3fdb
     container_name: bazarr
+    logging: *logging
     restart: unless-stopped
     environment:
       PUID: ${PUID:-1000}
@@ -125,8 +139,9 @@ services:
       - "${LAN_IP:-127.0.0.1}:6767:6767"
 
   jellyfin:
-    image: jellyfin/jellyfin:latest@sha256:2038fe038ab3876a80f6e7b7e0aef6607b032c7dc0c9b3ad3296d0b2eba3bbb5   # version 12.3
+    image: jellyfin/jellyfin:latest@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771   # version 12.4
     container_name: jellyfin
+    logging: *logging
     user: "${PUID:-1000}:${PGID:-1000}"         # pas root (dossiers jellyfin/ à chown une fois)
     restart: unless-stopped
     environment:
@@ -139,8 +154,9 @@ services:
       - "${LAN_IP:-127.0.0.1}:8096:8096"
 
   seerr:
-    image: ghcr.io/seerr-team/seerr:v3.5.1@sha256:d8fab675b55ad293ded98fd71efcfd46054cbad9746534ae1cc4794a88c0b3be
+    image: ghcr.io/seerr-team/seerr:v3.5.2@sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2
     container_name: seerr
+    logging: *logging
     init: true
     restart: unless-stopped
     environment:
@@ -153,6 +169,7 @@ services:
   gluetun-webui:
     image: gluetun-webui-local:country        # construite localement depuis le dépôt Gluetarr
     container_name: gluetun-webui
+    logging: *logging
     restart: unless-stopped
     depends_on:
       gluetun:
