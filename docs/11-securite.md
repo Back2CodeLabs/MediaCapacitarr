@@ -51,9 +51,9 @@ Vérification : `ss -tln | grep 100.` liste les ports publiés sur l'adresse Tai
 appareil du tailnet ouvre `http://<IP_TAILSCALE>:8096`.
 
 Constaté le 13 décembre 2026 : avec les deux fichiers, les huit interfaces sont publiées sur
-`LAN_IP` et sur l'adresse Tailscale, l'interface gluetun (3000) sur `LAN_IP` seulement. Le
-réglage `ip_nonlocal_bind` n'était **pas encore installé** à cette date : le démarrage
-après un redémarrage du serveur n'a donc pas été testé avec cette configuration.
+`LAN_IP` et sur l'adresse Tailscale, l'interface gluetun (3000) sur `LAN_IP` seulement.
+Après installation de `ip_nonlocal_bind` puis redémarrage du serveur, tous les conteneurs
+repartent seuls avec ces mêmes ports.
 
 ## Authentification des applications
 

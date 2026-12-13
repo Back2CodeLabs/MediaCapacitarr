@@ -94,9 +94,9 @@ L'interface de supervision et de changement de pays est dans un dépôt séparé
   rotation des journaux et `restart: true` (redémarrage de gluetun testé). Migration
   suivant la [doc 12](docs/12-exploitation.md) ; `scripts/check-stack.sh` passe avant et après,
   et l'interface gluetun corrigée ne transmet plus aucun secret.
-- **Pas encore exécuté** : `--wait` dans `vpn-pays.sh`, et le réglage `ip_nonlocal_bind`
-  (`system/sysctl-tailscale-bind.example.conf`) ; un redémarrage du serveur n'a donc pas été
-  testé avec les ports publiés sur l'adresse Tailscale.
+  Le réglage `ip_nonlocal_bind` (`system/sysctl-tailscale-bind.example.conf`) est installé
+  et un redémarrage du serveur a été testé avec cette configuration.
+- **Pas encore exécuté** : `--wait` dans `vpn-pays.sh`.
 - Le compose de BunkerWeb est reconstitué d'après la documentation de la version 1.6.17 ;
   ses images sont figées sur les condensats en service, mais il n'a **pas été appliqué** à
   la stack BunkerWeb en service. Les deux compose passent `docker compose config -q` avec les
