@@ -57,7 +57,29 @@ de BunkerWeb ne donne que la lecture des conteneurs.
 Cas que gluetun-monitor aurait couvert (qBittorrent ou Prowlarr sans réseau après un
 redémarrage du serveur) : à rattraper à la main
 (`docker compose up -d --force-recreate qbittorrent prowlarr`). Il ne s'est pas produit au
-redémarrage testé ([doc 12](12-exploitation.md)).
+redémarrage testé ([doc 12](12-exploitation.md)). Quand c'est Compose qui redémarre ou recrée
+gluetun, `depends_on … restart: true` redémarre désormais qBittorrent et Prowlarr avec lui,
+sans aucun accès à Docker.
+
+## La clé WireGuard exposée par l'interface gluetun
+
+Trouvé en relisant le code (décembre 2026) : `GET /v1/vpn/settings` de gluetun renvoie tous ses
+réglages, **clé privée WireGuard comprise**, et l'interface d'origine (gluetun-webui, dont
+Gluetarr dérive) les transmettait au navigateur. Comme l'interface n'a pas d'authentification,
+**tout appareil du LAN** pouvait lire la clé sur `http://<IP_SERVEUR>:3000/api/health`.
+
+1. Mettre à jour l'interface (Gluetarr ≥ `89a0783`, [doc 8](08-supervision-gluetun.md)), qui ne
+   transmet plus que les champs affichés.
+2. Vérifier : `scripts/check-stack.sh` (section « aucun secret transmis au navigateur »).
+3. **Changer la clé WireGuard** : la clé a pu être lue par n'importe quel appareil du LAN.
+   dans l'espace client Surfshark, configuration manuelle WireGuard (comme à la
+   [doc 5](05-gluetun-qbittorrent.md)) : générer une nouvelle paire de clés, reporter la clé
+   privée dans `WG_PRIVATE_KEY` du `.env`, supprimer l'ancienne paire chez Surfshark, puis
+   `docker compose up -d --wait` (recrée gluetun et ses dépendants, environ une minute de
+   coupure).
+
+Leçon : une route « en lecture seule » de l'API de contrôle peut renvoyer des secrets. Avant
+d'autoriser une route dans le rôle, regarder ce qu'elle renvoie.
 
 ## BunkerWeb
 

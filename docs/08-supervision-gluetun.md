@@ -25,7 +25,11 @@ grep -c '^GLUETUN_API_KEY=' .env                          # 1
   l'hôte.
 - Rôle en lecture seule ([`config.toml.example`](../stacks/arr/gluetun-auth/config.toml.example)).
   Les routes de démarrage/arrêt du VPN (`PUT /v1/vpn/status`) ne sont **volontairement pas
-  autorisées** : les boutons Start/Stop de l'interface échouent alors.
+  autorisées** : `VPN_CONTROLS: "false"` masque donc les boutons Start/Stop de l'interface,
+  qui ne pourraient qu'échouer.
+- `GET /v1/vpn/settings` renvoie **tous** les réglages de gluetun, **clé privée WireGuard
+  comprise**. L'interface doit filtrer cette réponse avant de l'envoyer au navigateur (voir
+  « Pièges rencontrés »).
 - Le fichier n'est lu qu'au **démarrage** de gluetun : toute modification demande de recréer
   gluetun (et ses dépendants).
 
@@ -56,13 +60,21 @@ L'image est construite **localement** depuis les sources, à un commit connu :
 
 ```bash
 git clone https://github.com/Back2CodeLabs/Gluetarr.git
-cd Gluetarr && git log --oneline | head -n 3
+cd Gluetarr && git log --oneline | head -n 3                     # au moins 89a0783 (filtrage des secrets)
 docker build -t gluetun-webui-local:country .
 cd ../stacks/arr
-docker compose up -d --force-recreate gluetun qbittorrent prowlarr gluetun-webui
-sleep 45 && docker compose ps
+docker compose up -d --force-recreate --wait gluetun qbittorrent prowlarr gluetun-webui
+docker compose ps
 curl -s http://<IP_SERVEUR>:3000/api/health | head -c 300; echo      # {"ok":true,"vpnStatus":{"ok":true,...
+curl -s http://<IP_SERVEUR>:3000/api/health | grep -c private_key    # 0 : aucun secret transmis
 docker logs --since 5m gluetun 2>&1 | grep "Public IP address is"    # plusieurs sources listées
+```
+
+Pour une mise à jour de l'interface seule (gluetun n'est pas touché, aucune coupure) :
+
+```bash
+cd Gluetarr && git pull && docker build -t gluetun-webui-local:country .
+cd ../stacks/arr && docker compose up -d --force-recreate --wait gluetun-webui
 ```
 
 Recréer gluetun coupe qBittorrent et Prowlarr environ une minute.
@@ -92,4 +104,5 @@ Pour savoir si un site réagit au pays, tester **le site lui-même**, pas une ba
 | `wget: server returned error: HTTP/1.1 429` en testant l'IP depuis gluetun | tests manuels répétés vers ipinfo (IP partagée) | utiliser `api.country.is`, et le jeton ipinfo |
 | IP publique vide après quelques changements de pays | sources toutes bannies | jeton ipinfo ; `docker restart gluetun` vide la liste noire |
 | `{"public_ip":""}` | idem | idem |
-| Start/Stop affichent une erreur | route non autorisée (voulu) | ajouter `PUT /v1/vpn/status` au rôle si besoin |
+| Start/Stop affichent une erreur | route non autorisée (voulu) | `VPN_CONTROLS: "false"` les masque ; ou ajouter `PUT /v1/vpn/status` au rôle |
+| La clé privée WireGuard est lisible dans `http://<IP_SERVEUR>:3000/api/health` | gluetun renvoie tous ses réglages sur `/v1/vpn/settings`, et l'interface d'origine les transmettait tels quels au navigateur (trouvé en relisant le code de gluetun et de l'interface ; vérification sur le serveur : `scripts/check-stack.sh`) | Gluetarr ≥ `89a0783` ne transmet que les champs affichés ; **changer la clé WireGuard** chez Surfshark ([doc 11](11-securite.md)) |
