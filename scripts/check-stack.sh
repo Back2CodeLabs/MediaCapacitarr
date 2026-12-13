@@ -5,8 +5,10 @@ set -u
 
 STACK_DIR="${STACK_DIR:-$(cd "$(dirname "$0")/../stacks/arr" && pwd)}"
 env_val() { grep -E "^$1=" "$STACK_DIR/.env" 2>/dev/null | head -n1 | cut -d= -f2-; }
-LAN_IP="$(env_val LAN_IP)"; LAN_IP="${LAN_IP:-127.0.0.1}"
-DATA_DIR="$(env_val DATA_DIR)"; DATA_DIR="${DATA_DIR:-/srv/data}"
+# Priorité : variable d'environnement, puis .env, puis valeur par défaut
+# (ex. LAN_IP=192.168.1.117 scripts/check-stack.sh si le .env ne la définit pas).
+LAN_IP="${LAN_IP:-$(env_val LAN_IP)}"; LAN_IP="${LAN_IP:-127.0.0.1}"
+DATA_DIR="${DATA_DIR:-$(env_val DATA_DIR)}"; DATA_DIR="${DATA_DIR:-/srv/data}"
 
 fails=0
 ok() { printf '  [ OK ] %s\n' "$1"; }

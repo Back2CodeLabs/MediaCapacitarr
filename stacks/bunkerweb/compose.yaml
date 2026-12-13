@@ -12,7 +12,7 @@ x-bw-db-env: &bw-db-env
 
 services:
   bunkerweb:
-    image: bunkerity/bunkerweb:1.6.17
+    image: bunkerity/bunkerweb:1.6.17@sha256:3ee159b5428c0a51b672ef8aaecb1b2af270ea1793565021700dac71f7f438ab
     container_name: bunkerweb
     restart: unless-stopped
     ports:
@@ -28,7 +28,7 @@ services:
     networks: [bw-universe, bw-services]
 
   bw-scheduler:
-    image: bunkerity/bunkerweb-scheduler:1.6.17
+    image: bunkerity/bunkerweb-scheduler:1.6.17@sha256:1506e75b7ebfe06ff02e937d41eb64c9e39eb789635c12fc43672e73e89565d5
     container_name: bw-scheduler
     restart: unless-stopped
     depends_on: [bunkerweb]
@@ -43,7 +43,7 @@ services:
     networks: [bw-universe, bw-db]
 
   bw-autoconf:
-    image: bunkerity/bunkerweb-autoconf:1.6.17
+    image: bunkerity/bunkerweb-autoconf:1.6.17@sha256:dbe2e3c37f6e70351b3be98dcaa904285b626fe73f12979cf0a549cd47867d43
     container_name: bw-autoconf
     restart: unless-stopped
     depends_on: [bunkerweb, bw-docker]
@@ -54,7 +54,7 @@ services:
 
   # Proxy de socket Docker : n'expose que la lecture des conteneurs (aucune écriture)
   bw-docker:
-    image: tecnativa/docker-socket-proxy:nightly
+    image: tecnativa/docker-socket-proxy:nightly@sha256:5c46dc84a5f73857571292c7d10358913e20b50726c2144dcf06a21448886e2e
     container_name: bw-docker
     restart: unless-stopped
     environment:
@@ -65,7 +65,7 @@ services:
     networks: [bw-docker]
 
   bw-ui:
-    image: bunkerity/bunkerweb-ui:1.6.17
+    image: bunkerity/bunkerweb-ui:1.6.17@sha256:86e192a96642fd82746a8bf771ed5f1b378cda706f5263f2c5b607cca547731c
     container_name: bw-ui
     restart: unless-stopped
     environment:
@@ -74,7 +74,7 @@ services:
     networks: [bw-universe, bw-db]
 
   bw-db:
-    image: mariadb:11
+    image: mariadb:11.8.9@sha256:f16d7a344413e519dff518f27bdb221388f84b0d274c97c4fb5f2cb0dc1b34fa   # ne jamais redescendre de version (base de données)
     container_name: bw-db
     restart: unless-stopped
     environment:

@@ -25,7 +25,10 @@
 
 8. **Lier les ports publiés à `LAN_IP`** (le compose de ce dépôt le fait) sur le serveur
    existant, et décider de l'accès par Tailscale.
-9. **Figer les versions des images** et décider d'un rythme de mise à jour.
+9. **Rythme de mise à jour des images** : elles sont figées par condensat dans les compose du
+   dépôt (versions en service au 13 décembre 2026, [doc 12](12-exploitation.md)) ; reste à
+   décider quand les mettre à jour, et à remplacer l'image `nightly` du proxy de socket de
+   BunkerWeb par une version publiée.
 10. **BunkerWeb** : adresse de contact Let's Encrypt dans le service ; liste blanche d'IP et
    double authentification sur l'interface d'administration.
 11. **Finir la configuration applicative** : URL de Prowlarr (`http://gluetun:9696`) dans les
