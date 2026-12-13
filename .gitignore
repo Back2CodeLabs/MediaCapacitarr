@@ -2,8 +2,19 @@
 .env
 stacks/*/.env
 stacks/arr/gluetun-auth/config.toml
+
+# Application data created next to compose.yaml when the stack runs from this
+# clone (API keys in config.xml, qBittorrent credentials, databases, caches)
 stacks/arr/gluetun/
-stacks/arr/*/config/
+stacks/arr/qbittorrent/
+stacks/arr/prowlarr/
+stacks/arr/sonarr/
+stacks/arr/radarr/
+stacks/arr/lidarr/
+stacks/arr/bazarr/
+stacks/arr/jellyfin/
+stacks/arr/seerr/
+
 *.bak
 *.bak[0-9]*
 *.bundle
