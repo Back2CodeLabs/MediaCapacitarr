@@ -44,8 +44,19 @@ est cité a été constaté, pas supposé.
 13. **Drapeaux sous Windows** : l'interface déployée affiche la liste complète des pays et
     les drapeaux ; reste à vérifier leur affichage dans un navigateur sous Windows.
 
+14. **Rotation des journaux des conteneurs** : aucune limite n'est configurée (pilote
+    `json-file` sans `max-size`), ils grossissent sans fin sur le disque système. Ajouter
+    `"log-opts": {"max-size": "50m", "max-file": "3"}` dans `/etc/docker/daemon.json`
+    (s'applique aux conteneurs recréés ensuite).
+15. **Redémarrage en attente et paquets** : `sudo apt full-upgrade` puis `sudo reboot`
+    (noyau et `libc6` mis à jour mais pas actifs), suivi du test de redémarrage
+    ([doc 12](12-exploitation.md)).
+
 ## Fait
 
+- **Disque système** : volume LVM de `/` agrandi de 100 à 200 Go le 13 décembre 2026 (il
+  était plein à 96 % ; 48 % après), à chaud ([doc 1](01-docker.md)). `check-stack.sh`
+  surveille désormais son occupation.
 - **Espace du NAS** : 31 % utilisé le 13 décembre 2026 (96 % au relevé précédent).
 - **`scripts/check-stack.sh`** exécuté sur le serveur le 13 décembre 2026 : toutes les
   vérifications passent.

@@ -10,6 +10,7 @@ Premier réflexe : `scripts/check-stack.sh`, puis `docker compose ps` et `docker
 | Après un redémarrage, site et applications injoignables alors que SSH fonctionne | Docker n'a pas démarré : montage NFS refusé (`access denied by server`) car le serveur s'est présenté avec une IP non autorisée (Ethernet DHCP avant le Wi-Fi) | une seule interface à IP fixe ([doc 2](02-reseau.md)) ou une règle NFS par adresse |
 | `systemctl is-active docker` = `inactive` puis tout démarre après une commande Docker | l'activation de socket a lancé Docker | tester `is-active` avant toute commande Docker |
 | `Not enough free space (…) to import` | volume du NAS presque plein, contrôle de Radarr sans prise en compte du hardlink | libérer de l'espace ([doc 3](03-nas-synology.md)), voir [doc 6](06-arr.md) |
+| Disque système `/` plein à 96 % alors que le disque fait 1 To | l'installeur d'Ubuntu n'a donné que 100 Go au volume LVM du système ; le reste est réservé mais non alloué | `sudo vgs` puis `sudo lvextend -r -L +100G /dev/ubuntu-vg/ubuntu-lv`, à chaud ([doc 1](01-docker.md)) |
 | Fichier téléchargé de 8 Go mais volume à 100 % | écriture interrompue par le disque plein | vérifier `du -h` et `du -h --apparent-size` ; revérifier le torrent |
 
 ## VPN et qBittorrent

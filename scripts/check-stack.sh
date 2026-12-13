@@ -16,6 +16,14 @@ ko() { printf '  [FAIL] %s\n' "$1"; fails=$((fails + 1)); }
 
 echo "== Système"
 [ "$(systemctl is-active docker 2>/dev/null)" = "active" ] && ok "docker actif" || ko "docker n'est pas actif"
+# Disque système : Docker y range images, conteneurs et journaux (/var/lib/docker). Avec LVM,
+# Ubuntu n'alloue qu'une partie du disque à / : voir docs/01-docker.md.
+docker_root="$(docker info -f '{{.DockerRootDir}}' 2>/dev/null)"; docker_root="${docker_root:-/var/lib/docker}"
+root_used="$(df --output=pcent "$docker_root" 2>/dev/null | tail -n1 | tr -dc '0-9')"
+root_free="$(df -h --output=avail "$docker_root" 2>/dev/null | tail -n1 | tr -d ' ')"
+if [ -z "$root_used" ]; then ko "espace du disque système illisible ($docker_root)"
+elif [ "$root_used" -ge 85 ]; then ko "disque système utilisé à ${root_used} % (${root_free} libres) : nettoyer ou agrandir le volume LVM (doc 1)"
+else ok "disque système : ${root_used} % utilisé (${root_free} libres)"; fi
 # Avec x-systemd.automount, `mountpoint` voit le point autofs même si le NAS est absent :
 # accéder au dossier déclenche le montage, puis findmnt exige un vrai montage NFS.
 timeout 35 ls "$DATA_DIR" >/dev/null 2>&1
