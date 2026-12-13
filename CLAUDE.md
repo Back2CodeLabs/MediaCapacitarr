@@ -4,7 +4,7 @@ Ce dépôt documente un serveur multimédia domestique réel (Ubuntu + Docker + 
 Ce n'est pas une application : c'est **une documentation pas à pas** (`docs/`) accompagnée des
 fichiers de configuration qu'elle décrit (`stacks/`, `system/`, `scripts/`). Tout est rédigé en
 **français**. Le dépôt est édité sur un poste Windows mais les fichiers sont **exécutés sur le
-serveur Ubuntu**, auquel Claude n'a pas accès.
+serveur Ubuntu** (accès SSH : voir « Serveur » ci-dessous).
 
 ## Carte du dépôt
 
@@ -76,6 +76,20 @@ for f in scripts/*.sh; do bash -n "$f" && echo "$f OK"; done
 
 Cela valide la syntaxe et l'interpolation, pas le fonctionnement. Ni `shellcheck` ni `yamllint`
 ne sont installés. Ne jamais lancer `docker compose up` ni les scripts ici : ils visent le serveur.
+
+## Serveur
+
+- Accès, emplacements et constats propres au serveur réel : **`CLAUDE.local.md`** (non
+  versionné). Ne jamais recopier dans un fichier commité un nom d'utilisateur, un chemin de clé,
+  un nom d'hôte, l'organisation des dossiers du serveur ni la liste des services installés hors
+  de ce dépôt : le dépôt est public.
+- **Lecture seule par défaut** (`docker ps`, `inspect`, `logs`, `config`,
+  `scripts/check-stack.sh`). Toute action qui recrée gluetun, qBittorrent ou Prowlarr coupe le
+  VPN et les téléchargements, et un `down` coupe toute la stack : demander d'abord. Avant de
+  modifier un fichier en service, en faire une copie datée. Ne jamais afficher le contenu du
+  `.env` ni de `gluetun-auth/config.toml`.
+- Recréer seulement l'interface gluetun ne coupe rien :
+  `docker compose up -d --no-deps --force-recreate --wait gluetun-webui`.
 
 ## Conventions de la documentation
 

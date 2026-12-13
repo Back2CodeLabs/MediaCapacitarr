@@ -54,6 +54,20 @@ Règle retenue : **le changement de pays passe par l'API de gluetun, avec une li
 fermée**, sans aucun accès à Docker ([doc 9](09-changement-de-pays.md)). Le proxy de socket
 de BunkerWeb ne donne que la lecture des conteneurs.
 
+Cette règle vaut aussi pour les outils installés **en dehors de ce dépôt** (gestionnaires
+Docker, etc.) : un conteneur qui monte le socket en lecture-écriture équivaut à un accès root à
+l'hôte, et quiconque obtient son mot de passe contrôle le serveur. À vérifier régulièrement :
+
+```bash
+for c in $(docker ps -q); do
+  docker inspect -f '{{.Name}} {{range .Mounts}}{{if eq .Destination "/var/run/docker.sock"}}{{if .RW}}SOCKET-RW{{else}}socket-ro{{end}}{{end}}{{end}}' "$c"
+done | grep -i socket
+```
+
+Seul `bw-docker` (le proxy de BunkerWeb, en lecture seule) devrait apparaître. Pour tout autre
+conteneur : le supprimer ou, s'il est indispensable, n'en garder qu'un, le publier sur `LAN_IP`
+uniquement et refaire le test IPv6 ci-dessus pour son port.
+
 Cas que gluetun-monitor aurait couvert (qBittorrent ou Prowlarr sans réseau après un
 redémarrage du serveur) : à rattraper à la main
 (`docker compose up -d --force-recreate qbittorrent prowlarr`). Il ne s'est pas produit au
@@ -67,6 +81,8 @@ Trouvé en relisant le code (décembre 2026) : `GET /v1/vpn/settings` de gluetun
 réglages, **clé privée WireGuard comprise**, et l'interface d'origine (gluetun-webui, dont
 Gluetarr dérive) les transmettait au navigateur. Comme l'interface n'a pas d'authentification,
 **tout appareil du LAN** pouvait lire la clé sur `http://<IP_SERVEUR>:3000/api/health`.
+Confirmé sur le serveur le 13 décembre 2026, puis corrigé le même jour en déployant Gluetarr
+`7383aca` (interface seule recréée, sans coupure du VPN).
 
 1. Mettre à jour l'interface (Gluetarr ≥ `89a0783`, [doc 8](08-supervision-gluetun.md)), qui ne
    transmet plus que les champs affichés.

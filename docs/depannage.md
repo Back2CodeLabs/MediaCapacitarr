@@ -22,6 +22,8 @@ Premier réflexe : `scripts/check-stack.sh`, puis `docker compose ps` et `docker
 | Aucune IP publique dans l'interface gluetun | toutes les sources de recherche d'IP bannies (429/403) | jeton ipinfo ([doc 8](08-supervision-gluetun.md)) ; `docker restart gluetun` vide la liste noire |
 | 429 en testant l'IP à la main | IP de sortie partagée, limitée | utiliser `api.country.is`, éviter les tests répétés |
 | Pays géolocalisé différent du pays choisi | bases en désaccord (registre vs routage) | se fier à « Selected country » |
+| Clé privée WireGuard lisible par tout le LAN dans `http://<IP_SERVEUR>:3000/api/health` | gluetun renvoie tous ses réglages sur `/v1/vpn/settings` et l'interface les transmettait au navigateur | Gluetarr ≥ `89a0783`, puis changer la clé ([doc 11](11-securite.md)) |
+| Pays sélectionné affiché en minuscules (`romania`), sans drapeau | gluetun renvoie ses pays en minuscules | Gluetarr ≥ `7383aca` |
 | Le pays revient à l'ancien après une recréation | le changement à chaud n'est pas persistant | `scripts/vpn-pays.sh <Pays>` |
 
 ## Applications *arr

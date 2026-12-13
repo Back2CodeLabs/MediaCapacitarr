@@ -19,3 +19,6 @@ stacks/arr/seerr/
 *.bak[0-9]*
 *.bundle
 logs/
+
+# Notes locales de Claude Code sur le serveur réel (jamais publiées)
+CLAUDE.local.md

@@ -95,12 +95,16 @@ L'interface de supervision et de changement de pays est dans un dépôt séparé
   Les deux compose passent `docker compose config -q` avec les `.env.example` (vérifié hors
   du serveur, ce qui valide la syntaxe et les variables, pas le fonctionnement). Faire
   `docker compose config -q` avec le vrai `.env` avant tout `up`.
-- **Ajouté après l'installation, non testé sur le serveur** : sous-réseau Docker fixé,
-  Jellyfin hors root, `restart: true` sur qBittorrent et Prowlarr, `--wait` dans
-  `vpn-pays.sh`, vérification du montage NFS et des secrets dans `check-stack.sh`
-  (procédure de mise à jour : [doc 12](docs/12-exploitation.md)).
-- Le compose de BunkerWeb est reconstitué d'après la documentation de la version 1.6.17.
-- `scripts/check-stack.sh` n'a pas été exécuté sur le serveur.
+- **Comparé à la stack en service (13 décembre 2026), sans `up`** : le compose arr du dépôt,
+  résolu avec le `.env` du serveur, ne diffère de la stack en service que par les
+  changements voulus (ports liés à `LAN_IP`, images figées, sous-réseau Docker fixé, Jellyfin
+  hors root, `restart: true`, `VPN_CONTROLS`). Ces changements eux-mêmes n'ont **pas encore été
+  appliqués** sur le serveur (procédure : [doc 12](docs/12-exploitation.md)), ni `--wait`
+  dans `vpn-pays.sh`.
+- **Exécuté sur le serveur le 13 décembre 2026** : `scripts/check-stack.sh` (toutes les
+  vérifications passent), et l'interface gluetun corrigée (plus aucun secret transmis).
+- Le compose de BunkerWeb est reconstitué d'après la documentation de la version 1.6.17 ;
+  ses images sont figées sur les condensats en service.
 
 ## Licence
 
